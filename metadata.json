@@ -1,0 +1,6 @@
+{
+  "name": "GARDENIND MEMBER HUB",
+  "description": "Portal keanggotaan digital dan perpustakaan URL pelanggan Garden Flower Indah — Gardenind.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

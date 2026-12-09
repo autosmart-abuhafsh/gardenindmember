@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GARDENIND MEMBER HUB — Garden Flower Indah</title>
+  <style>
+    :root {
+      --forest: #173D2B;
+      --leaf: #6A9B52;
+      --cream: #F6F5EB;
+      --white: #FFFFFF;
+      --gold: #C4A15A;
+      --charcoal: #26332C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+    }
+    .header {
+      background: var(--cream);
+      border-bottom: 1px solid rgba(23,61,43,0.12);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; color: var(--forest); font-size: 18px; }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--forest); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--forest); border-color: rgba(23,61,43,0.2); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px; }
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(23,61,43,0.12);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .member-card {
+      background: var(--forest);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 24px;
+      border: 1px solid rgba(196,161,90,0.45);
+      max-width: 460px;
+    }
+    .hidden { display: none !important; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(23,61,43,0.2);
+      font-size: 14px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">GARDENIND — Garden Flower Indah</div>
+    <div>
+      <button class="btn btn-outline" onclick="showView('loginAdmin')">Login Admin</button>
+      <button class="btn btn-primary" onclick="showView('loginMember')">Login Member</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-landing" class="card">
+      <h1 style="color:var(--forest);margin-top:0;">GARDENIND MEMBER HUB</h1>
+      <p style="color:var(--gold);font-weight:600;">Your Trusted Gardening Partner.</p>
+      <p>Portal digital khusus pelanggan Gardenind untuk mengakses informasi, layanan jasa racik pupuk, penyediaan pupuk, pembibitan (bunga hias, porang, sayuran, lombok besar), dan perpustakaan URL penting.</p>
+      <p style="font-size:13px;opacity:0.8;">Keanggotaan hanya tersedia bagi pelanggan yang telah didaftarkan oleh Admin Gardenind.</p>
+    </section>
+
+    <section id="view-loginMember" class="card hidden" style="max-width:440px;margin:24px auto;">
+      <h2>Login Member</h2>
+      <label>ID Member <input id="m-id" placeholder="GDI-2026-0001" /></label>
+      <label>Password <input id="m-pw" type="password" /></label>
+      <button class="btn btn-primary" onclick="handleMemberLogin()">Masuk Member</button>
+      <button class="btn btn-outline" onclick="showView('landing')">Kembali</button>
+    </section>
+
+    <section id="view-loginAdmin" class="card hidden" style="max-width:440px;margin:24px auto;">
+      <h2>Login Admin</h2>
+      <label>ID Admin <input id="a-id" placeholder="ADMIN-GDI-01" /></label>
+      <label>Password <input id="a-pw" type="password" /></label>
+      <button class="btn btn-primary" onclick="handleAdminLogin()">Masuk Admin</button>
+      <button class="btn btn-outline" onclick="showView('landing')">Kembali</button>
+    </section>
+
+    <section id="view-member" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2 id="member-welcome">Selamat Datang</h2>
+        <button class="btn btn-outline" onclick="logout()">Logout</button>
+      </div>
+      <div id="member-card-box" class="member-card" style="margin-bottom:24px;"></div>
+      <h3>GARDENIND DIGITAL LIBRARY</h3>
+      <div id="member-library-grid" class="grid"></div>
+    </section>
+
+    <section id="view-admin" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2>Admin Dashboard Gardenind</h2>
+        <button class="btn btn-outline" onclick="logout()">Logout</button>
+      </div>
+      <div id="admin-summary" class="card"></div>
+    </section>
+  </main>
+
+  <script>
+    var SESSION_TOKEN = '';
+
+    function showView(name) {
+      ['landing', 'loginMember', 'loginAdmin', 'member', 'admin'].forEach(function (v) {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+      });
+    }
+
+    function handleMemberLogin() {
+      var id = document.getElementById('m-id').value;
+      var pw = document.getElementById('m-pw').value;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          SESSION_TOKEN = res.token;
+          loadMemberDashboard();
+        })
+        .withFailureHandler(function (err) { alert(err.message); })
+        .loginMember(id, pw);
+    }
+
+    function handleAdminLogin() {
+      var id = document.getElementById('a-id').value;
+      var pw = document.getElementById('a-pw').value;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          SESSION_TOKEN = res.token;
+          loadAdminDashboard();
+        })
+        .withFailureHandler(function (err) { alert(err.message); })
+        .loginAdmin(id, pw);
+    }
+
+    function loadMemberDashboard() {
+      showView('member');
+      google.script.run
+        .withSuccessHandler(function (data) {
+          document.getElementById('member-welcome').textContent = 'Selamat Datang, ' + data.member.FULL_NAME;
+          document.getElementById('member-card-box').innerHTML =
+            '<div style="color:#C4A15A;font-size:12px;">PELANGGAN SETIA · Garden Flower Indah</div>' +
+            '<h3 style="margin:8px 0;">' + data.member.FULL_NAME + '</h3>' +
+            '<div>ID: ' + data.member.MEMBER_ID + ' · Status: ' + data.member.MEMBERSHIP_STATUS + '</div>';
+          var grid = document.getElementById('member-library-grid');
+          grid.innerHTML = '';
+          data.urls.forEach(function (u) {
+            var card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML =
+              '<h4 style="margin-top:0;color:var(--forest);">' + u.TITLE + '</h4>' +
+              '<p style="font-size:13px;">' + u.SHORT_DESCRIPTION + '</p>' +
+              '<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' + u.DESTINATION_URL + '">BUKA LINK</a>';
+            grid.appendChild(card);
+          });
+        })
+        .getMemberDashboardData(SESSION_TOKEN);
+    }
+
+    function loadAdminDashboard() {
+      showView('admin');
+      google.script.run
+        .withSuccessHandler(function (data) {
+          document.getElementById('admin-summary').innerHTML =
+            '<p>Total Member: <strong>' + data.members.length + '</strong> · Total URL: <strong>' +
+            data.urls.length + '</strong> · Total Kategori: <strong>' + data.categories.length + '</strong></p>';
+        })
+        .getAdminDashboardData(SESSION_TOKEN);
+    }
+
+    function logout() {
+      google.script.run.logoutSession(SESSION_TOKEN);
+      SESSION_TOKEN = '';
+      showView('landing');
+    }
+  </script>
+</body>
+</html>
