@@ -10,6 +10,120 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+function jsonOutputGas_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    var body = JSON.parse(rawBody);
+    var props = PropertiesService.getScriptProperties();
+    var expectedSecret = String(props.getProperty('GAS_API_SECRET') || '').trim();
+    var providedSecret = String(body.secret || '').trim();
+
+    if (!expectedSecret) {
+      return jsonOutputGas_({
+        ok: false,
+        error: 'GAS_API_SECRET belum disetel di Script Properties proyek Apps Script Anda.'
+      });
+    }
+    if (!constantTimeEqualsGas_(providedSecret, expectedSecret)) {
+      return jsonOutputGas_({ ok: false, error: 'Secret API tidak valid.' });
+    }
+
+    var action = String(body.action || '');
+    if (action === 'ping') {
+      var setupInfo = runSafeSetup();
+      return jsonOutputGas_({
+        ok: true,
+        spreadsheetId: setupInfo.spreadsheetId,
+        spreadsheetUrl: setupInfo.spreadsheetUrl,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    if (action === 'readAll') {
+      runSafeSetup();
+      var db = {
+        USERS: readSheetClean_('USERS'),
+        URL_LIBRARY: readSheetClean_('URL_LIBRARY'),
+        CATEGORIES: readSheetClean_('CATEGORIES'),
+        ANNOUNCEMENTS: readSheetClean_('ANNOUNCEMENTS'),
+        ACTIVITY_LOG: readSheetClean_('ACTIVITY_LOG'),
+        SETTINGS: readSheetClean_('SETTINGS')
+      };
+      return jsonOutputGas_({ ok: true, data: db });
+    }
+
+    if (action === 'writeAll') {
+      var payload = body.payload || {};
+      var lock = LockService.getScriptLock();
+      lock.waitLock(30000);
+      try {
+        runSafeSetup();
+        var ss = getOrCreateSpreadsheet_();
+        var tableNames = Object.keys(SHEET_SCHEMAS);
+        for (var i = 0; i < tableNames.length; i++) {
+          var tableName = tableNames[i];
+          var rows = Array.isArray(payload[tableName]) ? payload[tableName] : null;
+          if (rows) {
+            writeSheetObjects_(ss, tableName, SHEET_SCHEMAS[tableName], rows);
+          }
+        }
+        return jsonOutputGas_({ ok: true, syncedAt: new Date().toISOString() });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    return jsonOutputGas_({ ok: false, error: 'Aksi bridge tidak dikenal: ' + action });
+  } catch (err) {
+    return jsonOutputGas_({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function readSheetClean_(sheetName) {
+  var rows = readSheetAsObjects_(sheetName);
+  var cleaned = [];
+  for (var i = 0; i < rows.length; i++) {
+    var src = rows[i];
+    var copy = {};
+    for (var k in src) {
+      if (k !== '_rowIndex') {
+        if (k === 'DISPLAY_ORDER') {
+          copy[k] = Number(src[k]) || 1;
+        } else {
+          copy[k] = src[k] === undefined || src[k] === null ? '' : String(src[k]);
+        }
+      }
+    }
+    cleaned.push(copy);
+  }
+  return cleaned;
+}
+
+function writeSheetObjects_(ss, sheetName, headers, records) {
+  var sheet = ensureSheetAndHeaders_(ss, sheetName, headers);
+  var maxRows = sheet.getLastRow();
+  if (maxRows > 1) {
+    sheet.getRange(2, 1, maxRows - 1, Math.max(headers.length, sheet.getLastColumn())).clearContent();
+  }
+  if (!records || records.length === 0) return;
+
+  var matrix = [];
+  for (var r = 0; r < records.length; r++) {
+    var rec = records[r] || {};
+    var line = [];
+    for (var c = 0; c < headers.length; c++) {
+      var val = rec[headers[c]];
+      line.push(val === undefined || val === null ? '' : val);
+    }
+    matrix.push(line);
+  }
+  sheet.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
+}
+
 function computePasswordHashGas_(password, salt) {
   var value = salt + ':' + password;
   for (var round = 0; round < 1000; round++) {

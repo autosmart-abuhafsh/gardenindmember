@@ -2,12 +2,22 @@ import React from 'react';
 
 interface BrandMarkProps {
   className?: string;
-  variant?: 'forest' | 'gold' | 'white';
+  variant?: 'rose' | 'forest' | 'gold' | 'white';
 }
 
-export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-9 h-9', variant = 'forest' }) => {
-  const strokeColor = variant === 'gold' ? '#C4A15A' : variant === 'white' ? '#FFFFFF' : '#173D2B';
-  const accentColor = variant === 'gold' ? '#F6F5EB' : variant === 'white' ? '#C4A15A' : '#6A9B52';
+export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-9 h-9', variant = 'rose' }) => {
+  const strokeColor =
+    variant === 'gold'
+      ? '#F5B841'
+      : variant === 'white'
+        ? '#FFFFFF'
+        : '#BE185D';
+  const accentColor =
+    variant === 'gold'
+      ? '#FFF7FA'
+      : variant === 'white'
+        ? '#FBCFE8'
+        : '#EC4899';
 
   return (
     <svg
@@ -29,3 +39,4 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-9 h-9', var
     </svg>
   );
 };
+

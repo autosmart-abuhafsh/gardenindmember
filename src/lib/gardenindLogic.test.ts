@@ -148,3 +148,23 @@ test('computeDashboardStats tallies member statuses and library counts accuratel
   assert.equal(stats.expiredMembers, 1);
   assert.equal(stats.activeAnnouncements, 2);
 });
+
+import { isValidGasWebAppUrl, maskGasUrl } from './gardenindLogic';
+
+test('isValidGasWebAppUrl enforces HTTPS and official Google Apps Script hostnames only', () => {
+  assert.equal(
+    isValidGasWebAppUrl('https://script.google.com/macros/s/AKfycbx1234567890/exec'),
+    true,
+  );
+  assert.equal(
+    isValidGasWebAppUrl('https://script.googleusercontent.com/macros/echo?user_content_key=abc'),
+    true,
+  );
+  assert.equal(isValidGasWebAppUrl('http://script.google.com/macros/s/AKfy/exec'), false);
+  assert.equal(isValidGasWebAppUrl('https://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isValidGasWebAppUrl('https://evil.example.com/macros/s/abc/exec'), false);
+  assert.equal(isValidGasWebAppUrl(''), false);
+
+  const masked = maskGasUrl('https://script.google.com/macros/s/AKfycbx9876543210/exec');
+  assert.equal(masked, 'https://script.google.com/macros/s/AKfycb•••••/exec');
+});

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Ban,
   CheckCircle2,
@@ -28,15 +29,15 @@ interface MemberManagementProps {
 function StatusCell({ status }: { status: MembershipStatus }) {
   if (status === 'ACTIVE') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173D2B]">
-        <CheckCircle2 className="w-3.5 h-3.5 text-[#6A9B52]" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#831843] dark:text-[#F9A8D4]">
+        <CheckCircle2 className="w-3.5 h-3.5 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
         ACTIVE
       </span>
     );
   }
   if (status === 'EXPIRED') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
         <Clock className="w-3.5 h-3.5" aria-hidden="true" />
         EXPIRED
       </span>
@@ -44,19 +45,22 @@ function StatusCell({ status }: { status: MembershipStatus }) {
   }
   if (status === 'SUSPENDED') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-800">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-800 dark:text-red-400">
         <Ban className="w-3.5 h-3.5" aria-hidden="true" />
         SUSPENDED
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-400">
       <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
       INACTIVE
     </span>
   );
 }
+
+const inputCls =
+  'w-full px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-white dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]';
 
 export const MemberManagement: React.FC<MemberManagementProps> = ({
   members,
@@ -228,20 +232,25 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
             Manajemen Member
           </h1>
-          <p className="text-sm text-[#26332C]/75 mt-1">
+          <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
             Kelola akun pelanggan terdaftar, ID Member unik, status keanggotaan, dan kata sandi.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Tambah Member
@@ -249,20 +258,23 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between shadow-sm">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#26332C]/50 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search
+            className="w-4 h-4 text-[#6D3B54] dark:text-pink-300/60 absolute left-3.5 top-1/2 -translate-y-1/2"
+            aria-hidden="true"
+          />
           <input
             type="search"
             aria-label="Cari member berdasarkan nama, ID, WhatsApp, atau kota"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama, ID Member, WhatsApp, atau kota..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#173D2B]/15 bg-[#F6F5EB]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-[#FDF2F8]/60 dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F6F5EB] rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#FDF2F8] dark:bg-[#291522] rounded-xl">
           {['ALL', 'ACTIVE', 'INACTIVE', 'EXPIRED', 'SUSPENDED'].map((st) => (
             <button
               key={st}
@@ -270,8 +282,8 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#173D2B] text-white'
-                  : 'text-[#26332C]/75 hover:text-[#173D2B]'
+                  ? 'bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white shadow-xs'
+                  : 'text-[#6D3B54] dark:text-[#FBCFE8]/75 hover:text-[#831843] dark:hover:text-white'
               }`}
             >
               {st === 'ALL' ? 'Semua' : st}
@@ -281,16 +293,20 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-[#173D2B]/10 overflow-hidden">
+      <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 overflow-hidden shadow-sm">
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#26332C]/70">Memuat daftar member...</div>
+          <div className="p-8 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">
+            Memuat daftar member...
+          </div>
         ) : filteredMembers.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <p className="text-sm text-[#26332C]/75">Belum ada data member yang sesuai pencarian.</p>
+            <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75">
+              Belum ada data member yang sesuai pencarian.
+            </p>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#173D2B] text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               Tambah Member Pertama
@@ -299,7 +315,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#F6F5EB]/80 text-xs text-[#26332C]/75 border-b border-[#173D2B]/10">
+              <thead className="bg-[#FDF2F8]/80 dark:bg-[#291522] text-xs text-[#6D3B54] dark:text-[#FBCFE8]/80 border-b border-[#BE185D]/10 dark:border-pink-400/15">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Nomor</th>
                   <th className="py-3 px-4 font-semibold">ID Member</th>
@@ -310,25 +326,25 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                   <th className="py-3 px-4 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#173D2B]/10">
+              <tbody className="divide-y divide-[#BE185D]/10 dark:divide-pink-400/15">
                 {filteredMembers.map((member, index) => (
-                  <tr key={member.ID} className="hover:bg-[#F6F5EB]/40">
-                    <td className="py-3 px-4 font-mono text-xs text-[#26332C]/70 tabular-nums">
+                  <tr key={member.ID} className="hover:bg-[#FDF2F8]/60 dark:hover:bg-[#291522]/70">
+                    <td className="py-3 px-4 font-mono text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70 tabular-nums">
                       {index + 1}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs font-semibold text-[#173D2B] whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs font-semibold text-[#831843] dark:text-[#F9A8D4] whitespace-nowrap">
                       {member.MEMBER_ID}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#26332C]">{member.FULL_NAME}</div>
+                      <div className="font-medium text-[#2E1021] dark:text-white">{member.FULL_NAME}</div>
                       {member.CITY ? (
-                        <div className="text-xs text-[#26332C]/60">{member.CITY}</div>
+                        <div className="text-xs text-[#6D3B54] dark:text-[#FBCFE8]/65">{member.CITY}</div>
                       ) : null}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-[#26332C]/80 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs text-[#2E1021]/80 dark:text-[#FBCFE8]/80 tabular-nums whitespace-nowrap">
                       {member.WHATSAPP || '-'}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-[#26332C]/80 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs text-[#2E1021]/80 dark:text-[#FBCFE8]/80 tabular-nums whitespace-nowrap">
                       {member.JOIN_DATE}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -341,7 +357,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                           onClick={() => setDetailMember(member)}
                           aria-label={`Detail ${member.FULL_NAME}`}
                           title="Detail Member"
-                          className="p-2 rounded-lg text-[#173D2B] hover:bg-[#173D2B]/10 cursor-pointer"
+                          className="p-2 rounded-lg text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -350,7 +366,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                           onClick={() => openEditModal(member)}
                           aria-label={`Edit ${member.FULL_NAME}`}
                           title="Edit Member"
-                          className="p-2 rounded-lg text-[#173D2B] hover:bg-[#173D2B]/10 cursor-pointer"
+                          className="p-2 rounded-lg text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -363,7 +379,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                           }}
                           aria-label={`Reset Password ${member.FULL_NAME}`}
                           title="Reset Password"
-                          className="p-2 rounded-lg text-[#C4A15A] hover:bg-[#C4A15A]/15 cursor-pointer"
+                          className="p-2 rounded-lg text-[#D97706] dark:text-[#F5B841] hover:bg-amber-50 dark:hover:bg-amber-950/30 cursor-pointer"
                         >
                           <KeyRound className="w-4 h-4" />
                         </button>
@@ -373,7 +389,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                             onClick={() => handleToggleStatus(member, 'INACTIVE')}
                             aria-label={`Nonaktifkan ${member.FULL_NAME}`}
                             title="Nonaktifkan Member"
-                            className="p-2 rounded-lg text-amber-700 hover:bg-amber-50 cursor-pointer"
+                            className="p-2 rounded-lg text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 cursor-pointer"
                           >
                             <UserX className="w-4 h-4" />
                           </button>
@@ -383,7 +399,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                             onClick={() => handleToggleStatus(member, 'ACTIVE')}
                             aria-label={`Aktifkan ${member.FULL_NAME}`}
                             title="Aktifkan Member"
-                            className="p-2 rounded-lg text-[#6A9B52] hover:bg-[#6A9B52]/10 cursor-pointer"
+                            className="p-2 rounded-lg text-[#DB2777] dark:text-[#F472B6] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
                           >
                             <UserCheck className="w-4 h-4" />
                           </button>
@@ -393,7 +409,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                           onClick={() => setDeleteTarget(member)}
                           aria-label={`Hapus ${member.FULL_NAME}`}
                           title="Hapus Member"
-                          className="p-2 rounded-lg text-red-700 hover:bg-red-50 cursor-pointer"
+                          className="p-2 rounded-lg text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -410,21 +426,24 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       {/* Add/Edit Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-form-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-2xl w-full p-6 my-8 shadow-xl">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-2xl w-full p-6 my-8 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h2 id="member-form-title" className="font-display text-xl font-semibold text-[#173D2B]">
+              <h2
+                id="member-form-title"
+                className="font-display text-xl font-semibold text-[#831843] dark:text-white"
+              >
                 {editingMember ? `Edit Member — ${editingMember.MEMBER_ID}` : 'Tambah Member Baru'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup formulir member"
-                className="p-1.5 rounded-lg text-[#26332C]/60 hover:text-[#173D2B] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6D3B54] dark:text-[#FBCFE8]/70 hover:text-[#831843] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -433,7 +452,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
             <form onSubmit={handleSaveMember} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="m-fullname" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-fullname" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Nama Lengkap *
                   </label>
                   <input
@@ -443,11 +462,11 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     value={formFullName}
                     onChange={(e) => setFormFullName(e.target.value)}
                     placeholder="Contoh: Siti Rahayu"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label htmlFor="m-id" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-id" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     ID Member (Otomatis / Unik)
                   </label>
                   <input
@@ -457,14 +476,14 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     value={formMemberId}
                     onChange={(e) => setFormMemberId(e.target.value.toUpperCase())}
                     placeholder="GDI-2026-0001"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 bg-[#F6F5EB]/50 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B] disabled:opacity-70"
+                    className={`${inputCls} bg-[#FDF2F8]/60 dark:bg-[#140910] font-mono disabled:opacity-70`}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="m-wa" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-wa" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Nomor WhatsApp
                   </label>
                   <input
@@ -473,11 +492,11 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     value={formWhatsapp}
                     onChange={(e) => setFormWhatsapp(e.target.value)}
                     placeholder="081234567890"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="m-city" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-city" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Kota / Kabupaten
                   </label>
                   <input
@@ -486,13 +505,13 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     value={formCity}
                     onChange={(e) => setFormCity(e.target.value)}
                     placeholder="Contoh: Malang, Jawa Timur"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={inputCls}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="m-address" className="block text-xs font-semibold text-[#26332C] mb-1">
+                <label htmlFor="m-address" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Alamat Lengkap
                 </label>
                 <input
@@ -501,13 +520,13 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                   value={formAddress}
                   onChange={(e) => setFormAddress(e.target.value)}
                   placeholder="Alamat rumah atau kebun pelanggan"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                  className={inputCls}
                 />
               </div>
 
               {!editingMember && (
                 <div>
-                  <label htmlFor="m-pass" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-pass" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Password Awal * (min. 6 karakter)
                   </label>
                   <div className="relative">
@@ -519,13 +538,13 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                       value={formPassword}
                       onChange={(e) => setFormPassword(e.target.value)}
                       placeholder="Buat password awal untuk member"
-                      className="w-full pl-3.5 pr-10 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                      className={`${inputCls} pr-10`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowFormPassword((v) => !v)}
                       aria-label={showFormPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#26332C]/60"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#6D3B54] dark:text-[#FBCFE8]/70 cursor-pointer"
                     >
                       {showFormPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -535,7 +554,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="m-join" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-join" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Tanggal Bergabung
                   </label>
                   <input
@@ -543,11 +562,11 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     type="date"
                     value={formJoinDate}
                     onChange={(e) => setFormJoinDate(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="m-expiry" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-expiry" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Masa Berlaku (Opsional)
                   </label>
                   <input
@@ -555,18 +574,18 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     type="date"
                     value={formExpiryDate}
                     onChange={(e) => setFormExpiryDate(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="m-status" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="m-status" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Status Keanggotaan
                   </label>
                   <select
                     id="m-status"
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as MembershipStatus)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={inputCls}
                   >
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="INACTIVE">INACTIVE</option>
@@ -577,7 +596,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
               </div>
 
               <div>
-                <label htmlFor="m-note" className="block text-xs font-semibold text-[#26332C] mb-1">
+                <label htmlFor="m-note" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Catatan Admin
                 </label>
                 <textarea
@@ -586,22 +605,22 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Catatan komoditas tanaman atau riwayat layanan pelanggan"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                  className={inputCls}
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#173D2B]/10">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#BE185D]/10 dark:border-pink-400/15">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium text-[#26332C] hover:bg-[#F6F5EB] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FDF2F8] dark:hover:bg-[#291522] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   {submitting ? 'Menyimpan...' : editingMember ? 'Simpan Perubahan' : 'Simpan Member'}
                 </button>
@@ -614,61 +633,66 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       {/* Detail Member Modal */}
       {detailMember && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-detail-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-lg w-full p-6 shadow-xl">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-lg w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 id="member-detail-title" className="font-display text-xl font-semibold text-[#173D2B]">
+              <h2
+                id="member-detail-title"
+                className="font-display text-xl font-semibold text-[#831843] dark:text-white"
+              >
                 Detail Pelanggan
               </h2>
               <button
                 type="button"
                 onClick={() => setDetailMember(null)}
                 aria-label="Tutup detail member"
-                className="p-1.5 rounded-lg text-[#26332C]/60 hover:text-[#173D2B] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6D3B54] dark:text-[#FBCFE8]/70 hover:text-[#831843] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <dl className="space-y-3 text-sm">
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">ID Member</dt>
-                <dd className="font-mono font-semibold text-[#173D2B]">{detailMember.MEMBER_ID}</dd>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">ID Member</dt>
+                <dd className="font-mono font-semibold text-[#831843] dark:text-[#F9A8D4]">
+                  {detailMember.MEMBER_ID}
+                </dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">Nama Lengkap</dt>
-                <dd className="font-semibold text-[#26332C]">{detailMember.FULL_NAME}</dd>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">Nama Lengkap</dt>
+                <dd className="font-semibold text-[#2E1021] dark:text-white">{detailMember.FULL_NAME}</dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">WhatsApp</dt>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">WhatsApp</dt>
                 <dd className="font-mono">{detailMember.WHATSAPP || '-'}</dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">Alamat / Kota</dt>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">Alamat / Kota</dt>
                 <dd className="text-right">
                   {[detailMember.ADDRESS, detailMember.CITY].filter(Boolean).join(', ') || '-'}
                 </dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">Tanggal Bergabung</dt>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">Tanggal Bergabung</dt>
                 <dd className="font-mono">{detailMember.JOIN_DATE}</dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">Masa Berlaku</dt>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">Masa Berlaku</dt>
                 <dd className="font-mono">{detailMember.EXPIRY_DATE || 'Berlaku tanpa batas'}</dd>
               </div>
-              <div className="flex justify-between py-2 border-b border-[#173D2B]/10">
-                <dt className="text-[#26332C]/65">Status</dt>
+              <div className="flex justify-between py-2 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65">Status</dt>
                 <dd>
                   <StatusCell status={detailMember.MEMBERSHIP_STATUS} />
                 </dd>
               </div>
               <div className="py-2">
-                <dt className="text-[#26332C]/65 mb-1">Catatan Admin</dt>
-                <dd className="p-3 rounded-xl bg-[#F6F5EB] text-xs leading-relaxed">
+                <dt className="text-[#6D3B54] dark:text-[#FBCFE8]/65 mb-1">Catatan Admin</dt>
+                <dd className="p-3 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] text-xs leading-relaxed">
                   {detailMember.ADMIN_NOTE || 'Tidak ada catatan khusus.'}
                 </dd>
               </div>
@@ -680,21 +704,24 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       {/* Reset Password Modal */}
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-pw-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-md w-full p-6 shadow-xl">
-            <h2 id="reset-pw-title" className="font-display text-xl font-semibold text-[#173D2B] mb-2">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-md w-full p-6 shadow-2xl">
+            <h2
+              id="reset-pw-title"
+              className="font-display text-xl font-semibold text-[#831843] dark:text-white mb-2"
+            >
               Reset Password Member
             </h2>
-            <p className="text-sm text-[#26332C]/75 mb-4">
+            <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mb-4">
               Atur password baru untuk <strong>{resetTarget.FULL_NAME}</strong> ({resetTarget.MEMBER_ID}).
             </p>
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
-                <label htmlFor="reset-pw-input" className="block text-xs font-semibold text-[#26332C] mb-1">
+                <label htmlFor="reset-pw-input" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Password Baru (min. 6 karakter)
                 </label>
                 <div className="relative">
@@ -706,13 +733,13 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                     value={newResetPassword}
                     onChange={(e) => setNewResetPassword(e.target.value)}
                     placeholder="Masukkan password baru"
-                    className="w-full pl-3.5 pr-10 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} pr-10`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowResetPassword((v) => !v)}
                     aria-label={showResetPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#26332C]/60"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#6D3B54] dark:text-[#FBCFE8]/70 cursor-pointer"
                   >
                     {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -722,14 +749,14 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-xl bg-[#173D2B] text-white text-sm font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white text-sm font-semibold cursor-pointer"
                 >
                   {submitting ? 'Memproses...' : 'Simpan Password Baru'}
                 </button>
@@ -742,16 +769,19 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="del-member-title"
         >
-          <div className="bg-white rounded-2xl border border-red-200 max-w-md w-full p-6 shadow-xl">
-            <h2 id="del-member-title" className="font-display text-xl font-semibold text-red-900 mb-2">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-red-200 dark:border-red-500/30 max-w-md w-full p-6 shadow-2xl">
+            <h2
+              id="del-member-title"
+              className="font-display text-xl font-semibold text-red-900 dark:text-red-300 mb-2"
+            >
               Konfirmasi Hapus Member
             </h2>
-            <p className="text-sm text-[#26332C]/80 mb-5">
+            <p className="text-sm text-[#2E1021]/80 dark:text-[#FBCFE8]/80 mb-5">
               Anda yakin ingin menghapus member <strong>{deleteTarget.FULL_NAME}</strong> ({deleteTarget.MEMBER_ID})?
               Tindakan ini tidak dapat dibatalkan.
             </p>
@@ -759,7 +789,7 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
               >
                 Batal
               </button>
@@ -775,6 +805,6 @@ export const MemberManagement: React.FC<MemberManagementProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

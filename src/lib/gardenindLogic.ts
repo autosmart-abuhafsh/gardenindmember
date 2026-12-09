@@ -101,6 +101,38 @@ export function isValidCoverAssetOrUrl(rawUrl: string): boolean {
   return isValidHttpUrl(trimmed);
 }
 
+const ALLOWED_GAS_HOSTS = new Set(['script.google.com', 'script.googleusercontent.com']);
+
+export function isValidGasWebAppUrl(rawUrl: string): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return false;
+    return ALLOWED_GAS_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+export function maskGasUrl(rawUrl: string): string {
+  if (!isValidGasWebAppUrl(rawUrl)) return '';
+  try {
+    const parsed = new URL(rawUrl.trim());
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (segments.length >= 3 && segments[0] === 'macros' && segments[1] === 's') {
+      const id = segments[2];
+      const prefix = id.slice(0, 6);
+      const tail = segments[3] || 'exec';
+      return `${parsed.origin}/macros/s/${prefix}•••••/${tail}`;
+    }
+    return `${parsed.origin}/•••`;
+  } catch {
+    return '';
+  }
+}
+
 export function computeEffectiveMemberStatus(user: Pick<UserRecord, 'MEMBERSHIP_STATUS' | 'EXPIRY_DATE'>, nowDate = new Date()): MembershipStatus {
   if (user.MEMBERSHIP_STATUS !== 'ACTIVE') {
     return user.MEMBERSHIP_STATUS;

@@ -3,11 +3,17 @@ import path from 'node:path';
 import type { GardenindDatabase, PublicUser, UserRecord } from '../types/gardenind';
 import { safeMigrateDatabase } from './gardenindLogic';
 import { hashPassword } from './authCrypto';
+import { getGasConfigStatus, readDbFromGas, writeDbToGas } from './gasBridge';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL
+  ? '/tmp/gardenind-data'
+  : path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'gardenind-db.json');
+const GAS_CACHE_TTL_MS = 8000;
 
 let mutexQueue: Promise<unknown> = Promise.resolve();
+let memoryCache: GardenindDatabase | null = null;
+let lastGasSyncAt = 0;
 
 export function withDbLock<T>(task: () => Promise<T> | T): Promise<T> {
   const next = mutexQueue.then(() => task());
@@ -201,14 +207,14 @@ function createInitialSeedData(): Partial<GardenindDatabase> {
   };
 }
 
-export function readDatabase(): GardenindDatabase {
+function readLocalFile(): GardenindDatabase {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
   if (!fs.existsSync(DB_FILE)) {
     const seeded = safeMigrateDatabase(createInitialSeedData(), new Date().toISOString()).db;
-    writeDatabase(seeded);
+    writeLocalFile(seeded);
     return seeded;
   }
 
@@ -218,7 +224,7 @@ export function readDatabase(): GardenindDatabase {
   return db;
 }
 
-export function writeDatabase(db: GardenindDatabase): void {
+function writeLocalFile(db: GardenindDatabase): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -226,3 +232,68 @@ export function writeDatabase(db: GardenindDatabase): void {
   fs.writeFileSync(tempFile, JSON.stringify(db, null, 2), 'utf8');
   fs.renameSync(tempFile, DB_FILE);
 }
+
+export function readDatabase(): GardenindDatabase {
+  if (memoryCache) return memoryCache;
+  const local = readLocalFile();
+  memoryCache = local;
+  return local;
+}
+
+export function writeDatabase(db: GardenindDatabase): void {
+  memoryCache = db;
+  writeLocalFile(db);
+}
+
+export async function loadDatabase(forceRemote = false): Promise<GardenindDatabase> {
+  const gasStatus = getGasConfigStatus();
+  if (!gasStatus.configured) {
+    const local = readLocalFile();
+    memoryCache = local;
+    return local;
+  }
+
+  const cacheFresh = memoryCache && !forceRemote && Date.now() - lastGasSyncAt < GAS_CACHE_TTL_MS;
+  if (cacheFresh && memoryCache) {
+    return memoryCache;
+  }
+
+  try {
+    const remote = await readDbFromGas();
+    const isEmptyRemote =
+      (!remote.USERS || remote.USERS.length === 0) &&
+      (!remote.URL_LIBRARY || remote.URL_LIBRARY.length === 0);
+
+    if (isEmptyRemote) {
+      const seeded = safeMigrateDatabase(createInitialSeedData(), new Date().toISOString()).db;
+      await writeDbToGas(seeded);
+      memoryCache = seeded;
+      lastGasSyncAt = Date.now();
+      writeLocalFile(seeded);
+      return seeded;
+    }
+
+    const migrated = safeMigrateDatabase(remote, new Date().toISOString()).db;
+    memoryCache = migrated;
+    lastGasSyncAt = Date.now();
+    writeLocalFile(migrated);
+    return migrated;
+  } catch (err) {
+    console.warn('Google Apps Script read fallback ke cache lokal:', err instanceof Error ? err.message : err);
+    const local = readLocalFile();
+    memoryCache = local;
+    return local;
+  }
+}
+
+export async function saveDatabase(db: GardenindDatabase): Promise<void> {
+  memoryCache = db;
+  writeLocalFile(db);
+
+  const gasStatus = getGasConfigStatus();
+  if (gasStatus.configured) {
+    await writeDbToGas(db);
+    lastGasSyncAt = Date.now();
+  }
+}
+

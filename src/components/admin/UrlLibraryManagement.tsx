@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   CheckCircle2,
   Edit3,
@@ -22,6 +23,9 @@ interface UrlLibraryManagementProps {
   onRefresh: () => Promise<void>;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const inputCls =
+  'w-full px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-white dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]';
 
 export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
   urls,
@@ -168,20 +172,25 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
             Manajemen URL Library
           </h1>
-          <p className="text-sm text-[#26332C]/75 mt-1">
+          <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
             Kelola kartu tautan digital, pratinjau sebelum terbit, dan status publikasi untuk Member.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Tambah URL
@@ -189,26 +198,31 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between shadow-sm">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#26332C]/50 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search
+            className="w-4 h-4 text-[#6D3B54] dark:text-pink-300/60 absolute left-3.5 top-1/2 -translate-y-1/2"
+            aria-hidden="true"
+          />
           <input
             type="search"
             aria-label="Cari URL Library"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari judul URL, deskripsi, atau kategori..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#173D2B]/15 bg-[#F6F5EB]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-[#FDF2F8]/60 dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F6F5EB] rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#FDF2F8] dark:bg-[#291522] rounded-xl">
           {['ALL', 'ACTIVE', 'DRAFT', 'INACTIVE'].map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                statusFilter === st ? 'bg-[#173D2B] text-white' : 'text-[#26332C]/75 hover:text-[#173D2B]'
+                statusFilter === st
+                  ? 'bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white shadow-xs'
+                  : 'text-[#6D3B54] dark:text-[#FBCFE8]/75 hover:text-[#831843] dark:hover:text-white'
               }`}
             >
               {st === 'ALL' ? 'Semua Status' : st}
@@ -219,14 +233,18 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
 
       {/* Card Grid */}
       {loading ? (
-        <div className="p-8 text-center text-sm text-[#26332C]/70">Memuat URL Library...</div>
+        <div className="p-8 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">
+          Memuat URL Library...
+        </div>
       ) : filteredUrls.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-10 text-center space-y-3">
-          <p className="text-sm text-[#26332C]/75">Belum ada kartu URL pada filter ini.</p>
+        <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-10 text-center space-y-3 shadow-sm">
+          <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75">
+            Belum ada kartu URL pada filter ini.
+          </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#173D2B] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Tambah URL Pertama
@@ -237,9 +255,9 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
           {filteredUrls.map((item) => (
             <article
               key={item.URL_ID}
-              className="bg-white rounded-2xl border border-[#173D2B]/12 overflow-hidden flex flex-col"
+              className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="aspect-[4/3] bg-[#ECEAD9] relative overflow-hidden">
+              <div className="aspect-[4/3] bg-[#FCE7F3] dark:bg-[#291522] relative overflow-hidden">
                 {item.COVER_IMAGE ? (
                   <img
                     src={item.COVER_IMAGE}
@@ -248,8 +266,8 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#173D2B] text-white/80 p-4 text-center">
-                    <BotanicalIcon name={item.ICON} className="w-8 h-8 text-[#C4A15A] mb-2" />
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#831843] to-[#BE185D] text-white/85 p-4 text-center">
+                    <BotanicalIcon name={item.ICON} className="w-8 h-8 text-[#FDE68A] mb-2" />
                     <span className="text-xs font-medium">{categoryMap[item.CATEGORY_ID] || 'Gardenind'}</span>
                   </div>
                 )}
@@ -257,36 +275,36 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
 
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#26332C]/70 mb-2">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#6A9B52]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#6D3B54] dark:text-[#FBCFE8]/75 mb-2">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#BE185D] dark:text-[#F472B6]">
                       <BotanicalIcon name={item.ICON} className="w-3.5 h-3.5" />
                       {categoryMap[item.CATEGORY_ID] || item.CATEGORY_ID}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono font-semibold">
                       {item.PUBLICATION_STATUS === 'ACTIVE' ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#6A9B52]" aria-hidden="true" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
                       ) : item.PUBLICATION_STATUS === 'DRAFT' ? (
-                        <FileText className="w-3.5 h-3.5 text-[#C4A15A]" aria-hidden="true" />
+                        <FileText className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F5B841]" aria-hidden="true" />
                       ) : (
-                        <PauseCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                        <PauseCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                       )}
                       {item.PUBLICATION_STATUS}
                     </span>
                   </div>
 
-                  <h2 className="font-display text-lg font-semibold text-[#173D2B] leading-snug mb-1.5">
+                  <h2 className="font-display text-lg font-semibold text-[#831843] dark:text-white leading-snug mb-1.5">
                     {item.TITLE}
                   </h2>
-                  <p className="text-sm text-[#26332C]/75 line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-[#2E1021]/75 dark:text-[#FBCFE8]/75 line-clamp-2 leading-relaxed">
                     {item.SHORT_DESCRIPTION}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#173D2B]/10 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#BE185D]/10 dark:border-pink-400/15 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setPreviewCard(item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F5EB] hover:bg-[#ECEAD9] text-[#173D2B] text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDF2F8] dark:bg-[#291522] hover:bg-[#FCE7F3] dark:hover:bg-[#3A1B2E] text-[#831843] dark:text-[#FBCFE8] text-xs font-semibold cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     Pratinjau
@@ -296,7 +314,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                       type="button"
                       onClick={() => openEditModal(item)}
                       aria-label={`Edit ${item.TITLE}`}
-                      className="p-2 rounded-lg text-[#173D2B] hover:bg-[#173D2B]/10 cursor-pointer"
+                      className="p-2 rounded-lg text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -304,7 +322,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                       type="button"
                       onClick={() => setDeleteTarget(item)}
                       aria-label={`Hapus ${item.TITLE}`}
-                      className="p-2 rounded-lg text-red-700 hover:bg-red-50 cursor-pointer"
+                      className="p-2 rounded-lg text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -319,21 +337,24 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
       {/* Add/Edit URL Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="url-form-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-2xl w-full p-6 my-8 shadow-xl">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-2xl w-full p-6 my-8 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h2 id="url-form-title" className="font-display text-xl font-semibold text-[#173D2B]">
+              <h2
+                id="url-form-title"
+                className="font-display text-xl font-semibold text-[#831843] dark:text-white"
+              >
                 {editingUrl ? `Edit URL — ${editingUrl.URL_ID}` : 'Tambah URL Library'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup formulir URL"
-                className="p-1.5 rounded-lg text-[#26332C]/60 hover:text-[#173D2B] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6D3B54] dark:text-[#FBCFE8]/70 hover:text-[#831843] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -342,7 +363,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
             <form onSubmit={handleSaveUrl} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="u-title" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="u-title" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Judul URL *
                   </label>
                   <input
@@ -352,18 +373,18 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Contoh: KATALOG PRODUK GARDENIND"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label htmlFor="u-cat" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="u-cat" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Kategori *
                   </label>
                   <select
                     id="u-cat"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={inputCls}
                   >
                     {categories.map((cat) => (
                       <option key={cat.CATEGORY_ID} value={cat.CATEGORY_ID}>
@@ -375,7 +396,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
               </div>
 
               <div>
-                <label htmlFor="u-short" className="block text-xs font-semibold text-[#26332C] mb-1">
+                <label htmlFor="u-short" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Deskripsi Singkat *
                 </label>
                 <input
@@ -385,12 +406,12 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   value={shortDesc}
                   onChange={(e) => setShortDesc(e.target.value)}
                   placeholder="Ringkasan singkat yang tampil pada kartu URL"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label htmlFor="u-full" className="block text-xs font-semibold text-[#26332C] mb-1">
+                <label htmlFor="u-full" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Deskripsi Lengkap (Tampil di Modal Pratinjau)
                 </label>
                 <textarea
@@ -399,13 +420,13 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   value={fullDesc}
                   onChange={(e) => setFullDesc(e.target.value)}
                   placeholder="Penjelasan mendetail mengenai manfaat atau panduan penggunaan tautan ini"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                  className={inputCls}
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="u-dest" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="u-dest" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     URL Tujuan (HTTP/HTTPS) *
                   </label>
                   <input
@@ -415,11 +436,11 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     value={destUrl}
                     onChange={(e) => setDestUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="u-prev" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="u-prev" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     URL Preview (Opsional)
                   </label>
                   <input
@@ -428,14 +449,14 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     value={previewUrl}
                     onChange={(e) => setPreviewUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="u-cover-preset" className="block text-xs font-semibold text-[#26332C] mb-1">
+                  <label htmlFor="u-cover-preset" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Pilih Cover Bawaan atau URL Gambar
                   </label>
                   <select
@@ -444,7 +465,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     onChange={(e) => {
                       if (e.target.value !== 'CUSTOM') setCoverImage(e.target.value);
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white mb-2"
+                    className={`${inputCls} mb-2`}
                   >
                     {COVER_PRESETS.map((p) => (
                       <option key={p.path} value={p.path}>
@@ -459,20 +480,20 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                     value={coverImage}
                     onChange={(e) => setCoverImage(e.target.value)}
                     placeholder="/src/assets/images/... atau https://..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-xs font-mono"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-white dark:bg-[#140910] text-[#2E1021] dark:text-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#EC4899]"
                   />
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label htmlFor="u-icon" className="block text-xs font-semibold text-[#26332C] mb-1">
+                    <label htmlFor="u-icon" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                       Ikon Kartu
                     </label>
                     <select
                       id="u-icon"
                       value={icon}
                       onChange={(e) => setIcon(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white"
+                      className={inputCls}
                     >
                       {ICON_OPTIONS.map((ic) => (
                         <option key={ic} value={ic}>
@@ -483,14 +504,14 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="u-status" className="block text-xs font-semibold text-[#26332C] mb-1">
+                      <label htmlFor="u-status" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                         Status Publikasi
                       </label>
                       <select
                         id="u-status"
                         value={pubStatus}
                         onChange={(e) => setPubStatus(e.target.value as PublicationStatus)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white"
+                        className={inputCls}
                       >
                         <option value="ACTIVE">ACTIVE</option>
                         <option value="DRAFT">DRAFT</option>
@@ -498,7 +519,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="u-order" className="block text-xs font-semibold text-[#26332C] mb-1">
+                      <label htmlFor="u-order" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                         Urutan
                       </label>
                       <input
@@ -507,18 +528,18 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                         min={1}
                         value={displayOrder}
                         onChange={(e) => setDisplayOrder(Number(e.target.value) || 1)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono tabular-nums"
+                        className={`${inputCls} font-mono tabular-nums`}
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#173D2B]/10">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#BE185D]/10 dark:border-pink-400/15">
                 <button
                   type="button"
                   onClick={openPreviewFromForm}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F6F5EB] hover:bg-[#ECEAD9] text-[#173D2B] text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] hover:bg-[#FCE7F3] dark:hover:bg-[#3A1B2E] text-[#831843] dark:text-[#FBCFE8] text-sm font-semibold cursor-pointer"
                 >
                   <Eye className="w-4 h-4" aria-hidden="true" />
                   Pratinjau Kartu
@@ -527,14 +548,14 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   <button
                     type="button"
                     onClick={() => setFormOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Simpan URL'}
                   </button>
@@ -548,13 +569,13 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
       {/* Preview Card Modal */}
       {previewCard && (
         <div
-          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="admin-preview-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-lg w-full overflow-hidden shadow-2xl">
-            <div className="aspect-[16/9] bg-[#ECEAD9] relative">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-lg w-full overflow-hidden shadow-2xl">
+            <div className="aspect-[16/9] bg-[#FCE7F3] dark:bg-[#291522] relative">
               {previewCard.COVER_IMAGE ? (
                 <img
                   src={previewCard.COVER_IMAGE}
@@ -563,7 +584,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#173D2B] text-[#C4A15A]">
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#831843] to-[#BE185D] text-[#FDE68A]">
                   <BotanicalIcon name={previewCard.ICON} className="w-12 h-12" />
                 </div>
               )}
@@ -571,29 +592,29 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                 type="button"
                 onClick={() => setPreviewCard(null)}
                 aria-label="Tutup pratinjau kartu"
-                className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 cursor-pointer"
+                className="absolute top-3 right-3 p-2 rounded-full bg-black/55 text-white hover:bg-black/75 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="text-xs font-medium text-[#6A9B52]">
+              <div className="text-xs font-medium text-[#DB2777] dark:text-[#F472B6]">
                 {categoryMap[previewCard.CATEGORY_ID] || 'Gardenind Library'} · {previewCard.PUBLICATION_STATUS}
               </div>
-              <h3 id="admin-preview-title" className="font-display text-2xl font-semibold text-[#173D2B]">
+              <h3 id="admin-preview-title" className="font-display text-2xl font-semibold text-[#831843] dark:text-white">
                 {previewCard.TITLE}
               </h3>
-              <p className="text-sm text-[#26332C]/85 leading-relaxed">
+              <p className="text-sm text-[#2E1021]/85 dark:text-[#FBCFE8]/85 leading-relaxed">
                 {previewCard.FULL_DESCRIPTION || previewCard.SHORT_DESCRIPTION}
               </p>
-              <div className="p-3 rounded-xl bg-[#F6F5EB] font-mono text-xs text-[#173D2B] break-all">
+              <div className="p-3 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] font-mono text-xs text-[#831843] dark:text-[#F9A8D4] break-all">
                 {previewCard.DESTINATION_URL}
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setPreviewCard(null)}
-                  className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -601,7 +622,7 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
                   href={previewCard.DESTINATION_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold"
                 >
                   BUKA LINK SEKARANG
                   <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -615,23 +636,26 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="del-url-title"
         >
-          <div className="bg-white rounded-2xl border border-red-200 max-w-md w-full p-6 shadow-xl">
-            <h2 id="del-url-title" className="font-display text-xl font-semibold text-red-900 mb-2">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-red-200 dark:border-red-500/30 max-w-md w-full p-6 shadow-2xl">
+            <h2
+              id="del-url-title"
+              className="font-display text-xl font-semibold text-red-900 dark:text-red-300 mb-2"
+            >
               Hapus Kartu URL?
             </h2>
-            <p className="text-sm text-[#26332C]/80 mb-5">
+            <p className="text-sm text-[#2E1021]/80 dark:text-[#FBCFE8]/80 mb-5">
               Tautan <strong>{deleteTarget.TITLE}</strong> akan dihapus permanen dari Perpustakaan Digital Gardenind.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-medium cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm font-medium text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
               >
                 Batal
               </button>
@@ -647,6 +671,6 @@ export const UrlLibraryManagement: React.FC<UrlLibraryManagementProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

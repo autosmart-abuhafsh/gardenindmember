@@ -140,7 +140,17 @@ export const api = {
   deleteAnnouncement: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/admin/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
-  getSettings: () => apiFetch<{ settings: SettingRecord[]; logs: ActivityLogRecord[] }>('/api/admin/settings'),
+  getSettings: () =>
+    apiFetch<{
+      settings: SettingRecord[];
+      logs: ActivityLogRecord[];
+      gasStatus?: {
+        configured: boolean;
+        validUrl: boolean;
+        hasSecret: boolean;
+        maskedUrl: string;
+      };
+    }>('/api/admin/settings'),
   updateSettings: (settings: Array<{ SETTING_KEY: string; SETTING_VALUE: string }>) =>
     apiFetch<{ settings: SettingRecord[] }>('/api/admin/settings', {
       method: 'PUT',
@@ -151,5 +161,12 @@ export const api = {
       '/api/admin/safe-migrate',
       { method: 'POST' },
     ),
+  testGasConnection: () =>
+    apiFetch<{
+      ok: boolean;
+      spreadsheetId: string;
+      spreadsheetUrl: string;
+      timestamp: string;
+    }>('/api/admin/test-gas', { method: 'POST' }),
   getGasBundle: () => apiFetch<{ files: Record<string, string> }>('/api/admin/gas-bundle'),
 };

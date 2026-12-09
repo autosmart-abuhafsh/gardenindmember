@@ -1,11 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Database, Download, FileCode2, RefreshCw, Save } from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+  Check,
+  CheckCircle2,
+  Cloud,
+  Copy,
+  Database,
+  Download,
+  ExternalLink,
+  FileCode2,
+  RefreshCw,
+  Save,
+  Server,
+  Wifi,
+} from 'lucide-react';
 import { api } from '../../services/api';
 import type { ActivityLogRecord, SettingRecord } from '../../types/gardenind';
+
+export interface GasBridgeStatus {
+  configured: boolean;
+  validUrl: boolean;
+  hasSecret: boolean;
+  maskedUrl: string;
+}
 
 interface AdminSettingsProps {
   settings: SettingRecord[];
   logs: ActivityLogRecord[];
+  gasStatus?: GasBridgeStatus;
   loading: boolean;
   onRefresh: () => Promise<void>;
   onToast: (type: 'success' | 'error', message: string) => void;
@@ -14,6 +36,7 @@ interface AdminSettingsProps {
 export const AdminSettings: React.FC<AdminSettingsProps> = ({
   settings,
   logs,
+  gasStatus,
   loading,
   onRefresh,
   onToast,
@@ -21,6 +44,12 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [migrating, setMigrating] = useState(false);
+  const [testingGas, setTestingGas] = useState(false);
+  const [gasTestResult, setGasTestResult] = useState<{
+    spreadsheetId: string;
+    spreadsheetUrl: string;
+    timestamp: string;
+  } | null>(null);
   const [gasFiles, setGasFiles] = useState<Record<string, string> | null>(null);
   const [activeGasTab, setActiveGasTab] = useState<'code.gs' | 'setup.gs' | 'index.html'>('code.gs');
   const [copiedFile, setCopiedFile] = useState<string | null>(null);
@@ -74,6 +103,24 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
     }
   };
 
+  const handleTestGasConnection = async () => {
+    setTestingGas(true);
+    setGasTestResult(null);
+    try {
+      const res = await api.testGasConnection();
+      setGasTestResult({
+        spreadsheetId: res.spreadsheetId,
+        spreadsheetUrl: res.spreadsheetUrl,
+        timestamp: res.timestamp,
+      });
+      onToast('success', 'Koneksi ke server Google Apps Script & Google Sheets berhasil.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Gagal terhubung ke Google Apps Script.');
+    } finally {
+      setTestingGas(false);
+    }
+  };
+
   const handleCopyGas = async (fileName: string) => {
     if (!gasFiles?.[fileName]) return;
     await navigator.clipboard.writeText(gasFiles[fileName]);
@@ -94,32 +141,150 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-sm text-[#26332C]/70">Memuat pengaturan...</div>;
+    return (
+      <div className="p-8 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">
+        Memuat pengaturan...
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-8">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-8"
+    >
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
-          Pengaturan & Integrasi Database
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
+          Pengaturan, Vercel & Server Apps Script
         </h1>
-        <p className="text-sm text-[#26332C]/75 mt-1">
-          Konfigurasi profil usaha, Safe Migration database, serta kode Google Apps Script siap pakai.
+        <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
+          Konfigurasi profil usaha, jembatan server Google Apps Script (Google Sheets), deployment Vercel, dan Safe Migration.
         </p>
       </div>
+
+      {/* Google Apps Script Server Bridge & Vercel Deployment Status */}
+      <section className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 p-6 space-y-5 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-[#831843] dark:text-white">
+              <Server className="w-5 h-5 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-semibold">
+                Jembatan Database Google Apps Script & Deploy Vercel
+              </h2>
+            </div>
+            <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75">
+              Sinkronisasi otomatis data Member, URL Library, Kategori, Pengumuman, dan Pengaturan dengan Google Sheets melalui Apps Script Web App.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleTestGasConnection}
+            disabled={testingGas}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-xs font-semibold shadow-sm whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          >
+            <Wifi className={`w-4 h-4 ${testingGas ? 'animate-pulse' : ''}`} aria-hidden="true" />
+            {testingGas ? 'Menguji Koneksi...' : 'Uji Koneksi Apps Script'}
+          </button>
+        </div>
+
+        {/* Live Bridge Config Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] border border-[#BE185D]/12 dark:border-pink-400/15">
+            <div className="text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-1">Status Bridge Server</div>
+            <div className="font-semibold flex items-center gap-1.5 text-[#831843] dark:text-white">
+              <CheckCircle2
+                className={`w-4 h-4 shrink-0 ${
+                  gasStatus?.configured ? 'text-[#DB2777] dark:text-[#F472B6]' : 'text-amber-600 dark:text-amber-400'
+                }`}
+                aria-hidden="true"
+              />
+              {gasStatus?.configured ? 'Terhubung ke Apps Script' : 'Mode Lokal (Env Belum Diatur)'}
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] border border-[#BE185D]/12 dark:border-pink-400/15">
+            <div className="text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-1">GAS_WEB_APP_URL</div>
+            <div className="font-mono truncate text-[#831843] dark:text-[#F9A8D4]">
+              {gasStatus?.maskedUrl || 'Belum diisi di Environment Vercel'}
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] border border-[#BE185D]/12 dark:border-pink-400/15">
+            <div className="text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-1">Keamanan Bridge & Sesi</div>
+            <div className="font-semibold text-[#831843] dark:text-white">
+              GAS_API_SECRET: {gasStatus?.hasSecret ? 'Aktif Terproteksi' : 'Belum Diatur'}
+            </div>
+          </div>
+        </div>
+
+        {gasTestResult && (
+          <div className="p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-500/30 text-xs space-y-1.5">
+            <div className="font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              Server Google Apps Script Merespons Normal ({new Date(gasTestResult.timestamp).toLocaleString('id-ID')})
+            </div>
+            <div className="font-mono text-emerald-800 dark:text-emerald-300 break-all">
+              Spreadsheet ID: {gasTestResult.spreadsheetId}
+            </div>
+            {gasTestResult.spreadsheetUrl && (
+              <a
+                href={gasTestResult.spreadsheetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#BE185D] dark:text-[#F472B6] hover:underline"
+              >
+                Buka Google Sheets Database <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
+
+        {/* Deployment Guide */}
+        <div className="p-4 rounded-xl bg-[#FFF7FA] dark:bg-[#140910] border border-[#BE185D]/12 dark:border-pink-400/15 space-y-2.5 text-xs text-[#2E1021]/85 dark:text-[#FBCFE8]/80">
+          <div className="flex items-center gap-1.5 font-semibold text-[#831843] dark:text-white">
+            <Cloud className="w-4 h-4 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
+            Panduan Singkat Deploy Vercel & Koneksi Google Apps Script
+          </div>
+          <ol className="list-decimal pl-5 space-y-1.5 leading-relaxed">
+            <li>
+              Buka Google Sheets baru, masuk ke <strong>Extensions &rarr; Apps Script</strong>, lalu tempel isi file{' '}
+              <code className="font-mono px-1 py-0.5 rounded bg-[#FCE7F3] dark:bg-[#291522]">code.gs</code> dan{' '}
+              <code className="font-mono px-1 py-0.5 rounded bg-[#FCE7F3] dark:bg-[#291522]">setup.gs</code> di bawah.
+            </li>
+            <li>
+              Jalankan fungsi <code className="font-mono">setupGardenindDatabase()</code>, kemudian buka{' '}
+              <strong>Project Settings &rarr; Script Properties</strong> dan tambahkan properti{' '}
+              <code className="font-mono">GAS_API_SECRET</code> dengan kata sandi acak yang kuat.
+            </li>
+            <li>
+              Klik <strong>Deploy &rarr; New Deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access:{' '}
+              <em>Anyone</em>) dan salin URL <code className="font-mono">https://script.google.com/macros/s/.../exec</code>.
+            </li>
+            <li>
+              Di dashboard Vercel proyek ini, tambahkan Environment Variables:{' '}
+              <code className="font-mono">GAS_WEB_APP_URL</code>, <code className="font-mono">GAS_API_SECRET</code>, dan{' '}
+              <code className="font-mono">SESSION_SECRET</code> lalu redeploy aplikasi.
+            </li>
+          </ol>
+        </div>
+      </section>
 
       {/* Settings Form */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-2xl border border-[#173D2B]/10 p-6 space-y-4"
+        className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-6 space-y-4 shadow-sm"
       >
-        <h2 className="font-display text-lg font-semibold text-[#173D2B]">Konfigurasi Portal</h2>
+        <h2 className="font-display text-lg font-semibold text-[#831843] dark:text-white">
+          Konfigurasi Portal
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {settings.map((setting) => (
             <div key={setting.SETTING_KEY}>
               <label
                 htmlFor={`set-${setting.SETTING_KEY}`}
-                className="block text-xs font-semibold text-[#26332C] mb-1"
+                className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1"
               >
                 {setting.SETTING_KEY}
               </label>
@@ -130,9 +295,9 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
                 onChange={(e) =>
                   setValues((prev) => ({ ...prev, [setting.SETTING_KEY]: e.target.value }))
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#173D2B]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-white dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]"
               />
-              <p className="text-xs text-[#26332C]/60 mt-1">{setting.DESCRIPTION}</p>
+              <p className="text-xs text-[#6D3B54] dark:text-[#FBCFE8]/65 mt-1">{setting.DESCRIPTION}</p>
             </div>
           ))}
         </div>
@@ -140,7 +305,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold shadow-sm cursor-pointer"
           >
             <Save className="w-4 h-4" aria-hidden="true" />
             {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
@@ -149,13 +314,15 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
       </form>
 
       {/* Safe Migration */}
-      <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[#173D2B]">
-            <Database className="w-4 h-4 text-[#6A9B52]" aria-hidden="true" />
-            <h2 className="font-display text-lg font-semibold">Pemeriksaan Struktur & Safe Migration</h2>
+          <div className="flex items-center gap-2 text-[#831843] dark:text-white">
+            <Database className="w-4 h-4 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
+            <h2 className="font-display text-lg font-semibold">
+              Pemeriksaan Struktur & Safe Migration
+            </h2>
           </div>
-          <p className="text-sm text-[#26332C]/75">
+          <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75">
             Memverifikasi kelengkapan 6 tabel dan 13 kategori default tanpa menghapus data member maupun kata sandi yang sudah ada.
           </p>
         </div>
@@ -163,7 +330,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
           type="button"
           onClick={handleRunSafeMigration}
           disabled={migrating}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F6F5EB] hover:bg-[#ECEAD9] border border-[#173D2B]/20 text-[#173D2B] text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FDF2F8] dark:bg-[#291522] hover:bg-[#FCE7F3] dark:hover:bg-[#3A1B2E] border border-[#BE185D]/20 dark:border-pink-400/25 text-[#831843] dark:text-[#FBCFE8] text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${migrating ? 'animate-spin' : ''}`} aria-hidden="true" />
           {migrating ? 'Memeriksa...' : 'Jalankan Safe Migration'}
@@ -172,16 +339,16 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
 
       {/* Google Apps Script 3-File Bundle */}
       {gasFiles && (
-        <div className="bg-white rounded-2xl border border-[#173D2B]/10 overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-[#173D2B]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 overflow-hidden shadow-sm">
+          <div className="p-5 sm:p-6 border-b border-[#BE185D]/10 dark:border-pink-400/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-[#173D2B]">
-                <FileCode2 className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-[#831843] dark:text-white">
+                <FileCode2 className="w-4 h-4 text-[#D97706] dark:text-[#F5B841]" aria-hidden="true" />
                 <h2 className="font-display text-lg font-semibold">
                   Paket Google Apps Script (3 File Utama)
                 </h2>
               </div>
-              <p className="text-xs text-[#26332C]/70 mt-1">
+              <p className="text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70 mt-1">
                 Salin atau unduh file <span className="font-mono">code.gs</span>,{' '}
                 <span className="font-mono">setup.gs</span>, dan <span className="font-mono">index.html</span> untuk
                 diterapkan ke proyek Google Apps Script & Google Sheets Anda.
@@ -191,10 +358,10 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyGas(activeGasTab)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#173D2B]/20 text-xs font-semibold text-[#173D2B] hover:bg-[#F6F5EB] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#BE185D]/20 dark:border-pink-400/25 text-xs font-semibold text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FDF2F8] dark:hover:bg-[#291522] cursor-pointer"
               >
                 {copiedFile === activeGasTab ? (
-                  <Check className="w-3.5 h-3.5 text-[#6A9B52]" />
+                  <Check className="w-3.5 h-3.5 text-[#DB2777]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -203,7 +370,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
               <button
                 type="button"
                 onClick={() => handleDownloadGas(activeGasTab)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#173D2B] text-white text-xs font-semibold hover:bg-[#204E38] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white text-xs font-semibold hover:from-[#9D174D] hover:to-[#DB2777] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Unduh
@@ -211,7 +378,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
             </div>
           </div>
 
-          <div className="flex border-b border-[#173D2B]/10 bg-[#F6F5EB]/60 px-4 gap-2 pt-2">
+          <div className="flex border-b border-[#BE185D]/10 dark:border-pink-400/15 bg-[#FDF2F8]/70 dark:bg-[#291522] px-4 gap-2 pt-2">
             {(['code.gs', 'setup.gs', 'index.html'] as const).map((tab) => (
               <button
                 key={tab}
@@ -219,8 +386,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
                 onClick={() => setActiveGasTab(tab)}
                 className={`px-4 py-2 text-xs font-mono font-semibold rounded-t-lg border-b-2 transition-colors cursor-pointer ${
                   activeGasTab === tab
-                    ? 'border-[#173D2B] bg-white text-[#173D2B]'
-                    : 'border-transparent text-[#26332C]/65 hover:text-[#173D2B]'
+                    ? 'border-[#BE185D] dark:border-[#F472B6] bg-white dark:bg-[#1F0F19] text-[#831843] dark:text-white'
+                    : 'border-transparent text-[#6D3B54] dark:text-[#FBCFE8]/65 hover:text-[#831843] dark:hover:text-white'
                 }`}
               >
                 {tab}
@@ -228,22 +395,22 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
             ))}
           </div>
 
-          <pre className="p-4 max-h-80 overflow-auto bg-[#26332C] text-[#F6F5EB] text-xs font-mono leading-relaxed">
+          <pre className="p-4 max-h-80 overflow-auto bg-[#1D0B16] text-[#FCE7F3] text-xs font-mono leading-relaxed">
             <code>{gasFiles[activeGasTab] || '// Memuat berkas...'}</code>
           </pre>
         </div>
       )}
 
       {/* Full Activity Log */}
-      <div className="bg-white rounded-2xl border border-[#173D2B]/10 overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#173D2B]/10">
-          <h2 className="font-display text-lg font-semibold text-[#173D2B]">
+      <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 overflow-hidden shadow-sm">
+        <div className="px-5 py-4 border-b border-[#BE185D]/10 dark:border-pink-400/15">
+          <h2 className="font-display text-lg font-semibold text-[#831843] dark:text-white">
             Log Aktivitas Sistem ({logs.length})
           </h2>
         </div>
         <div className="overflow-x-auto max-h-72">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#F6F5EB]/80 text-[#26332C]/75 sticky top-0">
+            <thead className="bg-[#FDF2F8]/80 dark:bg-[#291522] text-[#6D3B54] dark:text-[#FBCFE8]/80 sticky top-0">
               <tr>
                 <th className="py-2.5 px-4 font-semibold">Waktu</th>
                 <th className="py-2.5 px-4 font-semibold">ID</th>
@@ -251,14 +418,16 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
                 <th className="py-2.5 px-4 font-semibold">Keterangan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#173D2B]/10">
+            <tbody className="divide-y divide-[#BE185D]/10 dark:divide-pink-400/15">
               {logs.map((log) => (
                 <tr key={log.LOG_ID}>
                   <td className="py-2 px-4 font-mono whitespace-nowrap tabular-nums">
                     {new Date(log.TIMESTAMP).toLocaleString('id-ID')}
                   </td>
-                  <td className="py-2 px-4 font-mono whitespace-nowrap">{log.MEMBER_ID}</td>
-                  <td className="py-2 px-4 font-semibold text-[#6A9B52] whitespace-nowrap">
+                  <td className="py-2 px-4 font-mono whitespace-nowrap text-[#831843] dark:text-[#F9A8D4]">
+                    {log.MEMBER_ID}
+                  </td>
+                  <td className="py-2 px-4 font-semibold text-[#DB2777] dark:text-[#F472B6] whitespace-nowrap">
                     {log.ACTIVITY_TYPE}
                   </td>
                   <td className="py-2 px-4">{log.ACTIVITY_DETAIL}</td>
@@ -268,6 +437,6 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({
           </table>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

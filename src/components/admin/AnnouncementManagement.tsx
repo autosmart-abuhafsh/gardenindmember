@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { CheckCircle2, Edit3, Megaphone, PauseCircle, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { AnnouncementRecord, GeneralStatus } from '../../types/gardenind';
@@ -9,6 +10,9 @@ interface AnnouncementManagementProps {
   onRefresh: () => Promise<void>;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const inputCls =
+  'w-full px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 bg-white dark:bg-[#140910] text-[#2E1021] dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EC4899]';
 
 export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
   announcements,
@@ -101,20 +105,25 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
             Manajemen Pengumuman
           </h1>
-          <p className="text-sm text-[#26332C]/75 mt-1">
+          <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
             Sampaikan informasi jadwal racik pupuk, promo pelanggan, dan pembaruan layanan Gardenind.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#173D2B] hover:bg-[#204E38] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] hover:from-[#9D174D] hover:to-[#DB2777] text-white text-sm font-semibold shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Buat Pengumuman
@@ -122,9 +131,11 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-[#26332C]/70">Memuat pengumuman...</div>
+        <div className="p-8 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">
+          Memuat pengumuman...
+        </div>
       ) : announcements.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-10 text-center text-sm text-[#26332C]/75">
+        <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-10 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 shadow-sm">
           Belum ada pengumuman. Klik "Buat Pengumuman" untuk menyampaikan info kepada member.
         </div>
       ) : (
@@ -132,36 +143,40 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
           {announcements.map((item) => (
             <article
               key={item.ANNOUNCEMENT_ID}
-              className="bg-white rounded-2xl border border-[#173D2B]/12 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 shadow-sm"
             >
               <div className="space-y-2 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#26332C]/70">
-                  <Megaphone className="w-3.5 h-3.5 text-[#C4A15A]" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70">
+                  <Megaphone className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F5B841]" aria-hidden="true" />
                   <span className="font-mono tabular-nums">{item.PUBLICATION_DATE}</span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1 font-semibold">
                     {item.STATUS === 'ACTIVE' ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#6A9B52]" aria-hidden="true" />
-                        <span className="text-[#173D2B]">ACTIVE</span>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
+                        <span className="text-[#831843] dark:text-[#F9A8D4]">ACTIVE</span>
                       </>
                     ) : (
                       <>
-                        <PauseCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-                        <span className="text-amber-800">INACTIVE</span>
+                        <PauseCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                        <span className="text-amber-800 dark:text-amber-400">INACTIVE</span>
                       </>
                     )}
                   </span>
                 </div>
-                <h2 className="font-display text-xl font-semibold text-[#173D2B]">{item.TITLE}</h2>
-                <p className="text-sm text-[#26332C]/80 leading-relaxed">{item.CONTENT}</p>
+                <h2 className="font-display text-xl font-semibold text-[#831843] dark:text-white">
+                  {item.TITLE}
+                </h2>
+                <p className="text-sm text-[#2E1021]/80 dark:text-[#FBCFE8]/80 leading-relaxed">
+                  {item.CONTENT}
+                </p>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(item)}
-                  className="px-3 py-1.5 rounded-lg border border-[#173D2B]/15 text-xs font-medium text-[#173D2B] hover:bg-[#F6F5EB] cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-[#BE185D]/20 dark:border-pink-400/25 text-xs font-medium text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FDF2F8] dark:hover:bg-[#291522] cursor-pointer"
                 >
                   {item.STATUS === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'}
                 </button>
@@ -169,7 +184,7 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                   type="button"
                   onClick={() => openEdit(item)}
                   aria-label={`Edit pengumuman ${item.TITLE}`}
-                  className="p-2 rounded-lg text-[#173D2B] hover:bg-[#173D2B]/10 cursor-pointer"
+                  className="p-2 rounded-lg text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
                 >
                   <Edit3 className="w-4 h-4" />
                 </button>
@@ -177,7 +192,7 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                   type="button"
                   onClick={() => setDeleteTarget(item)}
                   aria-label={`Hapus pengumuman ${item.TITLE}`}
-                  className="p-2 rounded-lg text-red-700 hover:bg-red-50 cursor-pointer"
+                  className="p-2 rounded-lg text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -189,28 +204,31 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
 
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ann-form-title"
         >
-          <div className="bg-white rounded-2xl border border-[#173D2B]/15 max-w-lg w-full p-6 shadow-xl">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-[#BE185D]/15 dark:border-pink-400/20 max-w-lg w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 id="ann-form-title" className="font-display text-xl font-semibold text-[#173D2B]">
+              <h2
+                id="ann-form-title"
+                className="font-display text-xl font-semibold text-[#831843] dark:text-white"
+              >
                 {editingItem ? 'Edit Pengumuman' : 'Buat Pengumuman Baru'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup form pengumuman"
-                className="p-1.5 text-[#26332C]/60 cursor-pointer"
+                className="p-1.5 text-[#6D3B54] dark:text-[#FBCFE8]/70 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label htmlFor="a-title" className="block text-xs font-semibold mb-1">
+                <label htmlFor="a-title" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Judul Pengumuman *
                 </label>
                 <input
@@ -219,11 +237,11 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm"
+                  className={inputCls}
                 />
               </div>
               <div>
-                <label htmlFor="a-content" className="block text-xs font-semibold mb-1">
+                <label htmlFor="a-content" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                   Isi Pengumuman *
                 </label>
                 <textarea
@@ -232,12 +250,12 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                   required
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#173D2B]/20 text-sm"
+                  className={inputCls}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="a-date" className="block text-xs font-semibold mb-1">
+                  <label htmlFor="a-date" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Tanggal Publikasi
                   </label>
                   <input
@@ -245,18 +263,18 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                     type="date"
                     value={pubDate}
                     onChange={(e) => setPubDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#173D2B]/20 text-sm font-mono"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="a-status" className="block text-xs font-semibold mb-1">
+                  <label htmlFor="a-status" className="block text-xs font-semibold text-[#2E1021] dark:text-[#FBCFE8] mb-1">
                     Status
                   </label>
                   <select
                     id="a-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as GeneralStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#173D2B]/20 text-sm bg-white"
+                    className={inputCls}
                   >
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="INACTIVE">INACTIVE</option>
@@ -267,14 +285,14 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-[#173D2B] text-white text-sm font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#BE185D] to-[#EC4899] text-white text-sm font-semibold cursor-pointer"
                 >
                   {submitting ? 'Menyimpan...' : 'Simpan Pengumuman'}
                 </button>
@@ -286,23 +304,26 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
 
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="del-ann-title"
         >
-          <div className="bg-white rounded-2xl border border-red-200 max-w-md w-full p-6 shadow-xl">
-            <h2 id="del-ann-title" className="font-display text-xl font-semibold text-red-900 mb-2">
+          <div className="bg-white dark:bg-[#1F0F19] rounded-2xl border border-red-200 dark:border-red-500/30 max-w-md w-full p-6 shadow-2xl">
+            <h2
+              id="del-ann-title"
+              className="font-display text-xl font-semibold text-red-900 dark:text-red-300 mb-2"
+            >
               Hapus Pengumuman?
             </h2>
-            <p className="text-sm text-[#26332C]/80 mb-5">
+            <p className="text-sm text-[#2E1021]/80 dark:text-[#FBCFE8]/80 mb-5">
               Anda yakin ingin menghapus pengumuman <strong>{deleteTarget.TITLE}</strong>?
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#173D2B]/20 text-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-sm text-[#831843] dark:text-[#FBCFE8] cursor-pointer"
               >
                 Batal
               </button>
@@ -318,6 +339,6 @@ export const AnnouncementManagement: React.FC<AnnouncementManagementProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

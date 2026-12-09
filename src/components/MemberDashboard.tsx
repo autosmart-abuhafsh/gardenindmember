@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -15,6 +16,7 @@ import {
 import { api } from '../services/api';
 import type { AnnouncementRecord, CategoryRecord, PublicUser, UrlLibraryRecord } from '../types/gardenind';
 import { BrandMark } from './BrandMark';
+import { ThemeToggle } from './ThemeToggle';
 import { MemberCard } from './member/MemberCard';
 import { MemberProfile } from './member/MemberProfile';
 import { MemberUrlLibrary } from './member/MemberUrlLibrary';
@@ -23,6 +25,8 @@ export type MemberTab = 'dashboard' | 'card' | 'library' | 'announcements' | 'pr
 
 interface MemberDashboardProps {
   user: PublicUser;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
   onLogout: () => Promise<void>;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
@@ -37,6 +41,8 @@ const NAV_ITEMS: Array<{ id: MemberTab; label: string; icon: React.ComponentType
 
 export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   user,
+  theme,
+  onToggleTheme,
   onLogout,
   onToast,
 }) => {
@@ -80,16 +86,16 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5EB] flex flex-col lg:flex-row">
+    <div className="min-h-screen flex flex-col lg:flex-row text-[#2E1021] dark:text-[#FDF2F8] overflow-x-hidden">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[#173D2B] text-white min-h-screen sticky top-0">
-        <div className="p-6 border-b border-white/10 flex items-center gap-3">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-gradient-to-b from-[#831843] via-[#9D174D] to-[#BE185D] dark:from-[#1C0A14] dark:via-[#3A0E24] dark:to-[#500724] text-white min-h-screen sticky top-0 shadow-xl">
+        <div className="p-6 border-b border-white/15 flex items-center gap-3">
           <BrandMark className="w-9 h-9 shrink-0" variant="gold" />
           <div className="min-w-0">
             <div className="font-display text-base font-semibold tracking-tight truncate">
               GARDENIND
             </div>
-            <div className="text-xs text-[#C4A15A] truncate">Member Hub</div>
+            <div className="text-xs text-[#FDE68A] truncate">Member Hub</div>
           </div>
         </div>
 
@@ -102,59 +108,63 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-white/12 text-white'
-                    : 'text-white/75 hover:bg-white/8 hover:text-white'
+                    ? 'bg-white/20 text-white shadow-sm'
+                    : 'text-pink-100/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#C4A15A]' : ''}`} aria-hidden="true" />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#FDE68A]' : ''}`} aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-white/15 space-y-2.5">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} variant="gradient" />
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-pink-100 hover:bg-white/12 transition-colors cursor-pointer"
           >
-            <LogOut className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
+            <LogOut className="w-4 h-4 text-[#FDE68A]" aria-hidden="true" />
             <span>Logout</span>
           </button>
         </div>
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#173D2B] text-white px-4 h-14 flex items-center justify-between border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <BrandMark className="w-7 h-7" variant="gold" />
-          <span className="font-display text-sm font-semibold">GARDENIND MEMBER</span>
+      <header className="lg:hidden sticky top-0 z-30 bg-gradient-to-r from-[#831843] via-[#BE185D] to-[#DB2777] dark:from-[#1C0A14] dark:to-[#500724] text-white px-4 h-14 flex items-center justify-between border-b border-white/15">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandMark className="w-7 h-7 shrink-0" variant="gold" />
+          <span className="font-display text-sm font-semibold truncate">GARDENIND MEMBER</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          aria-label={mobileMenuOpen ? 'Tutup menu member' : 'Buka menu member'}
-          aria-expanded={mobileMenuOpen}
-          className="p-2 rounded-lg text-white hover:bg-white/10"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} variant="gradient" compact />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Tutup menu member' : 'Buka menu member'}
+            aria-expanded={mobileMenuOpen}
+            className="p-2 rounded-lg text-white hover:bg-white/10 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setMobileMenuOpen(false)}>
+        <div className="lg:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)}>
           <div
-            className="w-72 max-w-[85vw] bg-[#173D2B] text-white h-full p-4 flex flex-col justify-between"
+            className="w-72 max-w-[85vw] bg-gradient-to-b from-[#831843] to-[#BE185D] dark:from-[#1C0A14] dark:to-[#500724] text-white h-full p-4 flex flex-col justify-between shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1">
-              <div className="px-3 py-3 mb-2 border-b border-white/10">
+              <div className="px-3 py-3 mb-2 border-b border-white/15">
                 <div className="text-sm font-semibold">{memberInfo.FULL_NAME}</div>
-                <div className="text-xs font-mono text-[#C4A15A]">{memberInfo.MEMBER_ID}</div>
+                <div className="text-xs font-mono text-[#FDE68A]">{memberInfo.MEMBER_ID}</div>
               </div>
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -165,10 +175,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     type="button"
                     onClick={() => selectTab(item.id)}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                      active ? 'bg-white/15 text-white' : 'text-white/80'
+                      active ? 'bg-white/20 text-white' : 'text-pink-100/85'
                     }`}
                   >
-                    <Icon className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
+                    <Icon className="w-4 h-4 text-[#FDE68A]" aria-hidden="true" />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -177,9 +187,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white bg-white/10"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white bg-white/12 cursor-pointer"
             >
-              <LogOut className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
+              <LogOut className="w-4 h-4 text-[#FDE68A]" aria-hidden="true" />
               <span>Logout</span>
             </button>
           </div>
@@ -189,125 +199,133 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Member Top Welcome Strip */}
-        <div className="bg-white border-b border-[#173D2B]/10 px-4 sm:px-6 lg:px-8 py-4">
+        <div className="bg-white/85 dark:bg-[#1A0C15]/85 backdrop-blur-md border-b border-[#BE185D]/12 dark:border-pink-400/15 px-4 sm:px-6 lg:px-8 py-4">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-[#26332C]/65">
-                Selamat Datang, <strong className="text-[#173D2B]">{memberInfo.FULL_NAME}</strong>
+              <div className="text-xs text-[#6D3B54] dark:text-[#FBCFE8]/75">
+                Selamat Datang, <strong className="text-[#831843] dark:text-white">{memberInfo.FULL_NAME}</strong>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 text-xs mt-0.5">
-                <span className="font-mono font-semibold text-[#173D2B]">{memberInfo.MEMBER_ID}</span>
+                <span className="font-mono font-semibold text-[#831843] dark:text-[#F9A8D4]">{memberInfo.MEMBER_ID}</span>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#6A9B52]">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#DB2777] dark:text-[#F472B6]">
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   {memberInfo.MEMBERSHIP_STATUS}
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#173D2B]/15 text-xs font-semibold text-[#173D2B] hover:bg-[#F6F5EB] cursor-pointer self-start sm:self-auto"
-            >
-              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              Logout
-            </button>
+            <div className="hidden lg:flex items-center gap-2.5">
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#BE185D]/20 dark:border-pink-400/25 text-xs font-semibold text-[#831843] dark:text-[#FBCFE8] hover:bg-[#FCE7F3] dark:hover:bg-[#291522] cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                Logout
+              </button>
+            </div>
           </div>
         </div>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           {activeTab === 'dashboard' && (
-            <div className="space-y-8">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="space-y-8"
+            >
               <div>
-                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
                   Dashboard Pelanggan
                 </h1>
-                <p className="text-sm text-[#26332C]/75 mt-1">
+                <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
                   Ringkasan keanggotaan, pustaka URL digital, dan pengumuman terbaru dari Gardenind.
                 </p>
               </div>
 
               {/* Summary Stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-white border border-[#173D2B]/10">
-                  <div className="flex items-center justify-between text-xs text-[#26332C]/70 mb-2">
+                <div className="p-5 rounded-2xl bg-white/90 dark:bg-[#1F0F19]/90 border border-[#BE185D]/12 dark:border-pink-400/15 shadow-sm">
+                  <div className="flex items-center justify-between text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-2">
                     <span>Status Membership</span>
-                    <CheckCircle2 className="w-4 h-4 text-[#6A9B52]" aria-hidden="true" />
+                    <CheckCircle2 className="w-4 h-4 text-[#DB2777] dark:text-[#F472B6]" aria-hidden="true" />
                   </div>
-                  <div className="font-display text-2xl font-semibold text-[#173D2B]">
+                  <div className="font-display text-2xl font-semibold text-[#831843] dark:text-white">
                     {memberInfo.MEMBERSHIP_STATUS}
                   </div>
-                  <div className="text-xs text-[#C4A15A] font-semibold mt-1">PELANGGAN SETIA</div>
+                  <div className="text-xs text-[#DB2777] dark:text-[#F5B841] font-semibold mt-1">PELANGGAN SETIA</div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => selectTab('library')}
-                  className="text-left p-5 rounded-2xl bg-white border border-[#173D2B]/10 hover:border-[#173D2B]/30 transition-colors cursor-pointer"
+                  className="text-left p-5 rounded-2xl bg-white/90 dark:bg-[#1F0F19]/90 border border-[#BE185D]/12 dark:border-pink-400/15 hover:border-[#BE185D]/40 dark:hover:border-pink-400/40 shadow-sm transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs text-[#26332C]/70 mb-2">
+                  <div className="flex items-center justify-between text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-2">
                     <span>Jumlah URL Library</span>
-                    <Link2 className="w-4 h-4 text-[#173D2B]" aria-hidden="true" />
+                    <Link2 className="w-4 h-4 text-[#BE185D] dark:text-[#F472B6]" aria-hidden="true" />
                   </div>
-                  <div className="font-mono text-3xl font-semibold text-[#173D2B] tabular-nums">
+                  <div className="font-mono text-3xl font-semibold text-[#831843] dark:text-white tabular-nums">
                     {summary.totalActiveUrls}
                   </div>
-                  <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#6A9B52] mt-1">
+                  <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#DB2777] dark:text-[#F472B6] mt-1">
                     Buka Perpustakaan <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                 </button>
 
-                <div className="p-5 rounded-2xl bg-white border border-[#173D2B]/10">
-                  <div className="flex items-center justify-between text-xs text-[#26332C]/70 mb-2">
+                <div className="p-5 rounded-2xl bg-white/90 dark:bg-[#1F0F19]/90 border border-[#BE185D]/12 dark:border-pink-400/15 shadow-sm">
+                  <div className="flex items-center justify-between text-xs text-[#6D3B54] dark:text-[#FBCFE8]/70 mb-2">
                     <span>Jumlah Kategori</span>
-                    <FolderKanban className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
+                    <FolderKanban className="w-4 h-4 text-[#DB2777] dark:text-[#F5B841]" aria-hidden="true" />
                   </div>
-                  <div className="font-mono text-3xl font-semibold text-[#173D2B] tabular-nums">
+                  <div className="font-mono text-3xl font-semibold text-[#831843] dark:text-white tabular-nums">
                     {summary.totalActiveCategories}
                   </div>
-                  <div className="text-xs text-[#26332C]/65 mt-1">Topik & layanan tanaman</div>
+                  <div className="text-xs text-[#6D3B54] dark:text-[#FBCFE8]/65 mt-1">Topik & layanan tanaman</div>
                 </div>
               </div>
 
               {/* Latest Announcements */}
-              <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-6 space-y-4">
+              <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-6 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-[#C4A15A]" aria-hidden="true" />
-                    <h2 className="font-display text-lg font-semibold text-[#173D2B]">
+                    <Megaphone className="w-4 h-4 text-[#DB2777] dark:text-[#F5B841]" aria-hidden="true" />
+                    <h2 className="font-display text-lg font-semibold text-[#831843] dark:text-white">
                       Pengumuman Terbaru
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => selectTab('announcements')}
-                    className="text-xs font-semibold text-[#173D2B] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#BE185D] dark:text-[#F472B6] hover:underline cursor-pointer"
                   >
                     Lihat Semua
                   </button>
                 </div>
 
                 {loading ? (
-                  <p className="text-sm text-[#26332C]/65">Memuat pengumuman...</p>
+                  <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">Memuat pengumuman...</p>
                 ) : announcements.length === 0 ? (
-                  <p className="text-sm text-[#26332C]/65">Belum ada pengumuman aktif saat ini.</p>
+                  <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">Belum ada pengumuman aktif saat ini.</p>
                 ) : (
-                  <div className="divide-y divide-[#173D2B]/10">
+                  <div className="divide-y divide-[#BE185D]/10 dark:divide-pink-400/15">
                     {announcements.slice(0, 3).map((ann) => (
                       <div key={ann.ANNOUNCEMENT_ID} className="py-3.5 first:pt-0 last:pb-0">
-                        <div className="font-mono text-xs text-[#6A9B52] mb-1 tabular-nums">
+                        <div className="font-mono text-xs text-[#DB2777] dark:text-[#F472B6] mb-1 tabular-nums">
                           {ann.PUBLICATION_DATE}
                         </div>
-                        <h3 className="font-display text-base font-semibold text-[#173D2B]">
+                        <h3 className="font-display text-base font-semibold text-[#831843] dark:text-white">
                           {ann.TITLE}
                         </h3>
-                        <p className="text-sm text-[#26332C]/80 mt-1 leading-relaxed">{ann.CONTENT}</p>
+                        <p className="text-sm text-[#2E1021]/80 dark:text-[#FBCFE8]/80 mt-1 leading-relaxed">{ann.CONTENT}</p>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {activeTab === 'card' && <MemberCard member={memberInfo} />}
@@ -322,17 +340,22 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
           )}
 
           {activeTab === 'announcements' && (
-            <div className="space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="space-y-6"
+            >
               <div>
-                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#173D2B]">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#831843] dark:text-[#FDF2F8]">
                   Pengumuman Gardenind
                 </h1>
-                <p className="text-sm text-[#26332C]/75 mt-1">
+                <p className="text-sm text-[#6D3B54] dark:text-[#FBCFE8]/75 mt-1">
                   Informasi resmi seputar racikan pupuk, pembibitan, dan layanan pelanggan.
                 </p>
               </div>
               {announcements.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-[#173D2B]/10 p-8 text-center text-sm text-[#26332C]/70">
+                <div className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-8 text-center text-sm text-[#6D3B54] dark:text-[#FBCFE8]/70">
                   Belum ada pengumuman aktif.
                 </div>
               ) : (
@@ -340,20 +363,20 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   {announcements.map((ann) => (
                     <article
                       key={ann.ANNOUNCEMENT_ID}
-                      className="bg-white rounded-2xl border border-[#173D2B]/12 p-6"
+                      className="bg-white/90 dark:bg-[#1F0F19]/90 rounded-2xl border border-[#BE185D]/12 dark:border-pink-400/15 p-6 shadow-sm"
                     >
-                      <div className="font-mono text-xs text-[#6A9B52] mb-1.5 tabular-nums">
+                      <div className="font-mono text-xs text-[#DB2777] dark:text-[#F472B6] mb-1.5 tabular-nums">
                         {ann.PUBLICATION_DATE}
                       </div>
-                      <h2 className="font-display text-xl font-semibold text-[#173D2B] mb-2">
+                      <h2 className="font-display text-xl font-semibold text-[#831843] dark:text-white mb-2">
                         {ann.TITLE}
                       </h2>
-                      <p className="text-sm text-[#26332C]/85 leading-relaxed">{ann.CONTENT}</p>
+                      <p className="text-sm text-[#2E1021]/85 dark:text-[#FBCFE8]/85 leading-relaxed">{ann.CONTENT}</p>
                     </article>
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
           {activeTab === 'profile' && (
@@ -364,3 +387,4 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     </div>
   );
 };
+

@@ -24,12 +24,12 @@ export const ToastContainer: React.FC<{
           role="status"
           className={`flex items-start gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm transition-all ${
             toast.type === 'success'
-              ? 'bg-[#173D2B] text-white border-[#C4A15A]/40'
+              ? 'bg-gradient-to-r from-[#831843] to-[#BE185D] text-white border-pink-300/40'
               : 'bg-red-950 text-white border-red-400/40'
           }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-[#C4A15A] shrink-0 mt-0.5" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 text-[#F5B841] shrink-0 mt-0.5" aria-hidden="true" />
           ) : (
             <AlertCircle className="w-4 h-4 text-red-300 shrink-0 mt-0.5" aria-hidden="true" />
           )}
